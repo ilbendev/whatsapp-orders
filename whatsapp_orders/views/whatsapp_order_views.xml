@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="whatsapp_order_view_list" model="ir.ui.view">
+        <field name="name">whatsapp.order.list</field>
+        <field name="model">whatsapp.order</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date_order"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="sale_order_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="whatsapp_order_view_form" model="ir.ui.view">
+        <field name="name">whatsapp.order.form</field>
+        <field name="model">whatsapp.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Order"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state != 'draft'"/>
+                    <button name="action_open_reply" type="object" string="Reply on WhatsApp"
+                            invisible="not wa_sender"/>
+                    <button name="action_draft" type="object" string="Set to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not stock_warning">
+                    <field name="stock_warning"/>
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_order" type="object" class="oe_stat_button"
+                                icon="fa-shopping-cart" invisible="not sale_order_id">
+                            <span>Sales Order</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="phone" readonly="state != 'draft'"/>
+                            <field name="date_order" readonly="state != 'draft'"/>
+                            <field name="last_inbound_at" invisible="not last_inbound_at"/>
+                        </group>
+                        <group>
+                            <field name="user_id" readonly="state != 'draft'"/>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="sale_order_id" invisible="not sale_order_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Order Lines" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Conversation" name="conversation" invisible="not wa_message_ids">
+                            <field name="wa_message_ids">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="date"/>
+                                    <field name="direction"/>
+                                    <field name="body"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Original Message" name="message">
+                            <field name="message" readonly="state != 'draft'"
+                                   placeholder="Paste the WhatsApp message here..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="whatsapp_order_view_search" model="ir.ui.view">
+        <field name="name">whatsapp.order.search</field>
+        <field name="model">whatsapp.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="message"/>
+                <field name="line_ids" string="Product"
+                       filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="my_orders" string="My Orders" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="date_order" string="Received On" date="date_order"/>
+                <group>
+                    <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Received On" context="{'group_by': 'date_order'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="whatsapp_order_action" model="ir.actions.act_window">
+        <field name="name">WhatsApp Orders</field>
+        <field name="res_model">whatsapp.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Register your first WhatsApp order</p>
+        </field>
+    </record>
+
+    <menuitem id="whatsapp_orders_menu_root" name="WhatsApp Orders" sequence="35"
+              groups="group_whatsapp_user"/>
+    <menuitem id="whatsapp_orders_menu_orders" name="Orders" parent="whatsapp_orders_menu_root"
+              action="whatsapp_order_action"/>
+</odoo>

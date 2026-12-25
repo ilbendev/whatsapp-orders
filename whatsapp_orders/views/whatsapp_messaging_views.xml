@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="whatsapp_reply_view_form" model="ir.ui.view">
+        <field name="name">whatsapp.reply.form</field>
+        <field name="model">whatsapp.reply</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="order_id" invisible="1"/>
+                <field name="body" placeholder="Write your message..."/>
+                <footer>
+                    <button name="action_send" type="object" string="Send" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.whatsapp.orders</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="WhatsApp Orders" string="WhatsApp Orders" name="whatsapp_orders"
+                     groups="base.group_system">
+                    <block title="WhatsApp Cloud API">
+                        <setting string="Credentials" help="From your app at developers.facebook.com">
+                            <div class="content-group">
+                                <div><label for="whatsapp_phone_number_id"/> <field name="whatsapp_phone_number_id"/></div>
+                                <div><label for="whatsapp_access_token"/> <field name="whatsapp_access_token" password="True"/></div>
+                                <div><label for="whatsapp_app_secret"/> <field name="whatsapp_app_secret" password="True"/></div>
+                                <div><label for="whatsapp_verify_token"/> <field name="whatsapp_verify_token" password="True"/></div>
+                            </div>
+                        </setting>
+                        <setting string="Incoming orders" help="Who receives the orders created from messages">
+                            <field name="whatsapp_user_id"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_whatsapp_order_user,whatsapp.order user,model_whatsapp_order,group_whatsapp_user,1,1,1,0
+access_whatsapp_order_manager,whatsapp.order manager,model_whatsapp_order,group_whatsapp_manager,1,1,1,1
+access_whatsapp_order_line_user,whatsapp.order.line user,model_whatsapp_order_line,group_whatsapp_user,1,1,1,1
+access_whatsapp_message_user,whatsapp.message user,model_whatsapp_message,group_whatsapp_user,1,0,0,0
+access_whatsapp_reply_user,whatsapp.reply user,model_whatsapp_reply,group_whatsapp_user,1,1,1,0

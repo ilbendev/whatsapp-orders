@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_partner_laura" model="res.partner">
+        <field name="name">Laura Gómez</field>
+        <field name="phone">+34 600 000 001</field>
+    </record>
+    <record id="demo_partner_marc" model="res.partner">
+        <field name="name">Marc Puig</field>
+        <field name="phone">+34 600 000 002</field>
+    </record>
+
+    <record id="demo_product_coffee" model="product.product">
+        <field name="name">Coffee Beans 1 kg</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">14.5</field>
+    </record>
+    <record id="demo_product_mug" model="product.product">
+        <field name="name">Ceramic Mug</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="list_price">8.0</field>
+    </record>
+
+    <record id="demo_quant_coffee" model="stock.quant">
+        <field name="product_id" ref="demo_product_coffee"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">50</field>
+    </record>
+    <record id="demo_quant_mug" model="stock.quant">
+        <field name="product_id" ref="demo_product_mug"/>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="inventory_quantity">3</field>
+    </record>
+    <function model="stock.quant" name="action_apply_inventory"
+              eval="[[ref('demo_quant_coffee'), ref('demo_quant_mug')]]"/>
+
+    <record id="demo_order_in_stock" model="whatsapp.order">
+        <field name="partner_id" ref="demo_partner_laura"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="message">Hi! Can I get 2 bags of coffee?</field>
+        <field name="line_ids" eval="[
+            Command.create({'product_id': ref('demo_product_coffee'), 'quantity': 2})]"/>
+    </record>
+    <record id="demo_order_short_stock" model="whatsapp.order">
+        <field name="partner_id" ref="demo_partner_marc"/>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="message">I need 10 mugs and 1 bag of coffee, please.</field>
+        <field name="line_ids" eval="[
+            Command.create({'product_id': ref('demo_product_mug'), 'quantity': 10}),
+            Command.create({'product_id': ref('demo_product_coffee'), 'quantity': 1})]"/>
+    </record>
+</odoo>
